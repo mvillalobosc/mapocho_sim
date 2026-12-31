@@ -67,9 +67,9 @@ def verificar(pagina, ancho, idioma):
     assert "mg/L" in actual and "Llolleo" in actual
 
     expect(reporte.locator("#reporte-completo")).to_be_enabled()
-    expect(contenido.locator(".rg")).to_have_count(7)
+    expect(contenido.locator(".rg")).to_have_count(8)
     menu = reporte.locator("#reporte-menu")
-    for numero in [1, 2, 3, 4, 5, 6, 7, 8, 0]:
+    for numero in [1, 2, 3, 4, 5, 6, 7, 8, 9, 0]:
         if menu.is_visible():
             menu.select_option(str(numero))
         else:
@@ -80,6 +80,9 @@ def verificar(pagina, ancho, idioma):
         assert vista.evaluate("e => e.scrollWidth <= e.clientWidth + 2")
         if numero in (1, 5):
             assert vista.locator("svg").count() >= 1
+        if numero == 7:
+            expect(vista.locator("tbody tr")).to_have_count(10)
+            assert 'R-XK269' in vista.inner_text()
         if numero == 6:
             n = pagina.evaluate("window.__DATOS.muestras_dga.filter(r=>r.ambito==='canal').length")
             expect(vista.locator("tbody tr")).to_have_count(n)

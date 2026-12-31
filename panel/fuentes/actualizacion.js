@@ -8,6 +8,9 @@ const when=x=>x.slice(8,10)+' '+(x.slice(5,7)==='11'?t('nov','Nov','nov'):t('dic
 const label=()=>({mn:t('Manganeso total','Total manganese','Manganês total'),cu:t('Cobre total','Total copper','Cobre total'),ph:t('pH en terreno','Field pH','pH em campo'),so4:t('Sulfato','Sulfate','Sulfato')});
 const source=r=>`<a target="_blank" rel="noopener" href="${r.url}">${r.informe} ↗</a>`;
 const channels=D.muestras_dga.filter(x=>x.ambito==='canal'),river=D.muestras_dga.filter(x=>x.ambito==='rio');
+const rural=D.muestras_dga.filter(x=>x.ambito==='apr');
+const ruralDocs=new Set(rural.map(x=>x.informe));
+const ruralResults=D.dga_parametros.filter(x=>ruralDocs.has(x.informe));
 const name=r=>r.ambito==='enrique'?'San Enrique':r.lugar.replace(/^P\d+\s*[–-]?\s*(Canal )?/,'').replace(/ \(Bidón.*| \(B\. N°.*| \(Código BNA.*/,'');
 const dgaLink='https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/';
 const upstream='https://github.com/miguelcarcamov/mapocho_sim/commit/2cd3b0b8c4332e98eaddd7709efec4fc758171b5';
@@ -18,19 +21,35 @@ const table=(head,rows)=>`<div class="nn-scroll" tabindex="0"><table class="nn-t
 const download=(k,txt)=>`<button class="nn-csv" type="button" data-obcsv="${k}">↓ ${txt} · CSV</button>`;
 document.addEventListener('click',e=>{
  const btn=e.target.closest('[data-obcsv]');if(!btn)return;
- const k=btn.dataset.obcsv, rows=k==='canales_dga'?channels:D[k];
+ const k=btn.dataset.obcsv, rows=k==='canales_dga'?channels:k==='apr_dga'?ruralResults:D[k];
  window.bajarCSV(k,rows);
 });
-function measures(list){
+function result(r,key){
+ const v=r[key];
+ if(v==='*'||(!v&&key==='so4'&&['441/26','445/26'].includes(r.informe)))return t('En análisis','Pending','Em análise');
+ if(v==='**')return t('Suspendido','Suspended','Suspenso');
+ return v==null||v===''?'—':esc(fmt(v))
+}
+function measures(list,headingParam=label()[param]){
  const m=['mn','cu'].includes(param);
- const heading=[t('Lugar','Site','Local'),t('Muestra de 2026','2026 sample','Amostra de 2026'),label()[param]+unit()];
+ const heading=[t('Lugar','Site','Local'),t('Muestra de 2026','2026 sample','Amostra de 2026'),headingParam+unit()];
  if(m)heading.push(t('Disuelto','Dissolved','Dissolvido')+' mg/L');
  heading.push(t('Informe','Report','Relatório'));
- return table(heading,list.map(r=>{
-  const row=[esc(name(r)),when(r.t),'<b>'+esc(fmt(r[param]))+'</b>'];
-  if(m)row.push(esc(fmt(r[param+'_dis'])));
+ return table(heading,[...list].sort((a,b)=>b.t.localeCompare(a.t)).map(r=>{
+  const row=[esc(name(r)),when(r.t),'<b>'+result(r,param)+'</b>'];
+  if(m)row.push(result(r,param+'_dis'));
   row.push(source(r));return row
  }))
+}
+function ruralSection(){
+ if(!rural.length)return '';
+ const lab=param==='ph'?t('pH en laboratorio','Laboratory pH','pH em laboratório'):label()[param];
+ return `<h4>${t('Agua rural','Rural water','Água rural')} · DGA</h4>
+ <p>${t('El informe 445/26 identifica el APR Labrador–Castillo. La DGA no precisa si la muestra se tomó antes o después del tratamiento. Por sí sola, esta muestra no permite evaluar el agua que llega a las viviendas.',
+ 'Report 445/26 identifies the Labrador–Castillo rural water system (APR). The DGA does not specify whether the sample was taken before or after treatment. This sample alone cannot be used to assess water delivered to households.',
+ 'O relatório 445/26 identifica o sistema rural Labrador–Castillo (APR). A DGA não informa se a coleta ocorreu antes ou depois do tratamento. Esta amostra isolada não permite avaliar a água que chega às casas.')}</p>
+ ${measures(rural,lab)}
+ ${download('apr_dga','APR · '+ruralResults.length+' '+t('resultados','results','resultados'))}`
 }
 function note(){
  return t('Las muestras del 7, 9 y 17 de diciembre son anteriores al derrame del 19. Cada resultado describe un lugar y una hora.','The December 7, 9 and 17 samples predate the December 19 spill. Each result describes one place and time.','As amostras de 7, 9 e 17 de dezembro são anteriores ao derramamento do dia 19. Cada resultado descreve um local e um horário.')
@@ -57,7 +76,11 @@ function history(){
  const items=changes.map(row=>[esc(row.lugar),fmt(row.anterior)+'<small>'+when(row.hora_anterior)+'</small>','<b>'+fmt(row.vigente)+'</b><small>'+when(row.hora_vigente)+'</small>',fmt(row.fin_anterior),'<b>'+fmt(row.fin_vigente)+'</b>']);
  
  h.innerHTML=`<h3><span>15</span>${$('#version-nav').textContent}</h3>
- <div class="nn-preview"><strong>2026.12.31.1</strong><span>31/12/2026 · 15:30 · Santiago</span></div>
+ <div class="nn-preview"><strong>2026.12.31.2</strong><span>31/12/2026 · 17:45 · Santiago</span></div>
+ <p>${t('Se actualizaron el parte del 31 de diciembre, el Observatorio Ciudadano (Fundación Frente de RIO), las fichas de la SMA y los registros de la SISS publicados por el DEIS. La DGA suma tres muestras del Mapocho y una del APR Labrador–Castillo, que se presenta por separado. En Los Almendros se agregaron 58 lecturas directas de la DGA hasta las 16:44 del 31. Se conserva la calibración E9.',
+ 'Updated the December 31 bulletin, the Observatorio Ciudadano (Fundación Frente de RIO), SMA records and SISS data published by DEIS. The DGA adds three Mapocho River samples and a separate sample from the Labrador–Castillo rural water system. Los Almendros has 58 new readings directly from the DGA through December 31 at 16:44. The E9 calibration is unchanged.',
+ 'Foram atualizados o boletim de 31 de dezembro, o Observatorio Ciudadano (Fundación Frente de RIO), as fichas da SMA e os dados da SISS publicados pelo DEIS. A DGA acrescentou três amostras do Mapocho e uma do sistema rural Labrador–Castillo, apresentada separadamente. Los Almendros tem 58 novas leituras diretas da DGA até as 16h44 do dia 31. A calibração E9 foi mantida.')}</p>
+ <div class="nn-preview prev"><strong>2026.12.31.1</strong><span>31/12/2026 · 15:30 · Santiago</span></div>
  <p>${t('Nueva calibración del modelo (E9). Ya no ajusta un factor distinto para cada día del aporte residual: usa una curva suave y compara cada muestra con el modelo dentro de dos horas de su hora. Después del cese, el residual mezcla agua neutralizada y solución ácida, y bajo Los Almendros el CO₂ en exceso escapa al aire. En los días que no se usaron para ajustarlo predice mejor el pH; el manganeso aguas abajo queda algo peor. Bajan el manganeso y el cobre estimados que llegan al mar.','New model calibration (E9). It no longer fits a separate factor for each day of the residual source: it uses a smooth curve and compares each sample with the model within two hours of its time. After the stop, the residual mixes neutralized water and acid solution, and below Los Almendros the excess CO₂ escapes to the air. On days not used for the fit it predicts pH better; downstream manganese is somewhat worse. The estimated manganese and copper reaching the sea go down.','Nova calibração do modelo (E9). Já não ajusta um fator diferente para cada dia do aporte residual: usa uma curva suave e compara cada amostra com o modelo dentro de duas horas do seu horário. Depois do fim da descarga, o residual mistura água neutralizada e solução ácida, e abaixo de Los Almendros o CO₂ em excesso escapa para o ar. Nos dias não usados no ajuste prevê melhor o pH; o manganês a jusante fica um pouco pior. Diminuem o manganês e o cobre estimados que chegam ao mar.')}</p>
  <div class="nn-preview prev"><strong>2026.12.30.6</strong><span>30/12/2026 · 16:53 · Santiago</span></div>
  <p>${t('Resumen global de una página con el promedio del recorrido y el detalle por tramo. Anexos por separado.','One-page summary with the river average, reaches and separate appendices.','Resumo de uma página com média do rio, trechos e anexos separados.')}</p>
@@ -162,11 +185,23 @@ window.verNovedades=p=>{
  const title=t('Muestras de agua','Water samples','Amostras de água');
  const title2=t('Canales de riego','Irrigation canals','Canais de irrigação');
  const blocks=t('Ríos y esteros','Rivers and streams','Rios e córregos');
- const head=label()[param];
- const suffix=t('El guion indica que el informe no incluye ese resultado.','A dash means the result is unavailable.','O traço indica resultado indisponível.');
- expand('lab-extra',title+' · '+head+' · '+t('42 muestras adicionales','42 additional samples','42 amostras adicionais'),`<h4>San Enrique · 17–22 ${t('dic','Dec','dez')} 2026</h4>${measures(D.muestras_enrique)}<p>${suffix}</p><h4>${title2} · DGA</h4><p>${note()}</p>${measures(channels)}<h4>${blocks} · DGA</h4>${measures(river)}${download('dga_parametros','DGA')+download('san_enrique','San Enrique')}`);
+ const head=param==='ph'?'pH':label()[param];
+ const count=channels.length+river.length+rural.length+D.muestras_enrique.length;
+ const suffix=t('El signo &lt; indica un resultado por debajo del límite informado. El guion indica que falta el resultado.',
+  'The &lt; sign means a result below the reported limit. A dash means no result was provided.',
+  'O sinal &lt; indica um resultado abaixo do limite informado. Um traço indica que falta o resultado.');
+ expand('lab-extra',title+' · '+head+' · '+count+' '+t('muestras','samples','amostras'),`<p>${suffix}</p>
+ ${ruralSection()}
+ <h4>San Enrique · ${D.muestras_enrique.length}</h4>${measures(D.muestras_enrique)}
+ <h4>${title2} · DGA · ${channels.length}</h4><p>${note()}</p>${measures(channels)}
+ <h4>${blocks} · DGA · ${river.length}</h4>${measures(river)}
+ ${download('dga_parametros','DGA')+download('san_enrique','San Enrique')}`);
  expand('lab-canales',window.LBcifras.texto(t('Mediciones en {{dga_riego_n}} puntos de riego','Measurements at {{dga_riego_n}} irrigation sites','Medições em {{dga_riego_n}} pontos de irrigação'))+' · '+head,`<p>${note()}</p>${measures(channels)}${download('canales_dga',title2)}`);
- expand('lab-fuentes',t('Informes de agua y archivos de datos','Water reports and data files','Relatórios e dados da água'),`<p><a href="${dgaLink}" target="_blank" rel="noopener">Laboratorio Ambiental DGA ↗</a></p><div class="nn-links">${docs.map(source).join(' ')} <a target="_blank" rel="noopener" href="https://snifa.sma.gob.cl/MedidaProvisional/Ficha/536">SMA · MP-016-2026 ↗</a></div>${download('dga_parametros','DGA · '+D.dga_parametros.length.toLocaleString('es-CL'))+download('san_enrique','San Enrique')+download('dga_lecturas','Los Almendros')}`);
+ const sensor=D.dga_publica?.length?'dga_publica':'dga_lecturas';
+ const sensorEnd=D[sensor].at(-1);
+ const dgasat='https://snia.mop.gob.cl/dgasat/pages/dgasat_main/dgasat_main.htm';
+ const enlaceSensor=sensorEnd?`<p><a target="_blank" rel="noopener" href="${dgasat}">DGASAT ↗</a> · Los Almendros · ${when(sensorEnd.t)} · ${t('Lecturas preliminares','Preliminary readings','Leituras preliminares')}</p>${download(sensor,'Los Almendros')}`:'';
+ expand('lab-fuentes',t('Informes de agua y archivos de datos','Water reports and data files','Relatórios e dados da água'),`<p><a href="${dgaLink}" target="_blank" rel="noopener">Laboratorio Ambiental DGA ↗</a></p><div class="nn-links">${docs.map(source).join(' ')} <a target="_blank" rel="noopener" href="https://snifa.sma.gob.cl/MedidaProvisional/Ficha/536">SMA · MP-016-2026 ↗</a></div>${download('dga_parametros','DGA · '+D.dga_parametros.length.toLocaleString('es-CL'))+download('san_enrique','San Enrique')}${enlaceSensor}`);
  $('#actual-limit').textContent=window.LBcifras.texto(t('La DGA tomó muestras en {{dga_riego_n}} puntos de riego el 7, el 9 y el 17 de diciembre. Los demás tramos se simulan suponiendo la toma abierta. La deriva marina carece de muestras locales para comprobar el cálculo.','The DGA sampled {{dga_riego_n}} irrigation sites on December 7, 9 and 17. Modeled reaches assume an open intake. The marine model lacks local verification samples.','A DGA coletou amostras em {{dga_riego_n}} pontos de irrigação em 7, 9 e 17 de dezembro. A simulação supõe captação aberta. Faltam amostras locais para verificar a deriva marinha.'));
  const report=$('#monitoreo-22');
  if(report)report.innerHTML='<b>22/12/2026 · </b>'+t('El Ministerio del Medio Ambiente y el SBAP iniciaron el monitoreo de ecosistemas en Junta Molina. El Club de Golf Los Leones informó la muerte de cisnes, patos y peces en su laguna. El reporte no establece la causa.','Environmental monitoring began at Junta Molina. Club de Golf Los Leones reported dead swans, ducks and fish in its lagoon. The report does not establish the cause.','O monitoramento ambiental começou em Junta Molina. O Club de Golf Los Leones relatou mortes de cisnes, patos e peixes em sua lagoa. O relato não estabelece a causa.')+' <a target="_blank" rel="noopener" href="https://mma.gob.cl/comienzan-monitoreos-intensivos-en-la-cuenca-del-rio-mapocho-tras-las-descargas-de-los-bronces-de-anglo-american/">MMA ↗</a> · <a target="_blank" rel="noopener" href="https://www.cooperativa.cl/noticias/pais/medioambiente/contaminacion/club-de-golf-los-leones-reporta-muerte-de-cisnes-patos-y-peces-tras/2026-12-22/233607.html">Cooperativa ↗</a>';

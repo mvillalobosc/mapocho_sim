@@ -13,9 +13,9 @@ function muestras(key,station){
  const id=station+'|'+key;
  if(memoria.has(id))return memoria.get(id);
  const rows=D.mediciones.filter(r=>r.punto===station&&r.param===key&&Number.isFinite(r.valor)).sort((a,b)=>a.t.localeCompare(b.t));
- const corte=rows.at(-1)?.t||'',fin=D.cortes[0].fin_mapa;
+ const corte=rows.at(-1)?.t||'';
  for(const r of window.Grilla.muestras){
-  if(r.punto!==station||r.param!==key||!r.fuente.startsWith('SNIFA ')||r.t<=corte||r.t>fin||r.marca||!Number.isFinite(r.v))continue;
+  if(r.punto!==station||r.param!==key||!r.fuente.startsWith('SNIFA ')||r.t<=corte||r.marca||!Number.isFinite(r.v))continue;
   if(r.tipo!==(key==='ph'?'campo':'lab'))continue;
   rows.push({punto:station,param:key,t:r.t,valor:r.v,url:r.url,documento:r.fuente});
  }
@@ -128,6 +128,7 @@ function uso(full){
  <h3>${t('¿El riego dañó los cultivos?','Did irrigation harm crops?','A irrigação prejudicou as culturas?')}</h3>
  <p><strong>${t('ACHIPIA evaluó como muy bajo el riesgo agronómico del agua de riego en el escenario estudiado.','ACHIPIA rated the agronomic risk of irrigation water as very low for the scenario studied.','A ACHIPIA classificou como muito baixo o risco agronômico da água de irrigação no cenário avaliado.')}</strong> ${t(`El Gobierno reportó abiertas ${b.abiertas} de ${b.total} bocatomas. Para confirmar daño en un predio se necesitan las fechas de riego y análisis del suelo y la cosecha.`,`The government reported ${b.abiertas} of ${b.total} intakes open. Assessing a harvest requires irrigation dates and soil and produce tests.`,`O governo informou que ${b.abiertas} de ${b.total} captações estavam abertas. Para avaliar a colheita é preciso saber quando houve irrigação e analisar o solo e o produto.`)}</p>
  <p>${puesto}</p>
+ <p>${link(D.territorio.inta.url,'INTA · '+full(D.territorio.inta.fecha))} · ${t('Manganeso en agua de riego antes de la reapertura','Irrigation water manganese before reopening','Manganês na água de irrigação antes da reabertura')}. Curacaví ${num(D.territorio.inta.agua_mn_ug_l[0]/1000,3)} mg/L · María Pinto ${D.territorio.inta.agua_mn_ug_l.slice(1).map(v=>num(v/1000,3)).join(' / ')} mg/L.</p>
  ${src(gov,link(F.minsal.url,'Minsal · '+full(F.minsal.fecha)))}
  <button id="ir-suelo" type="button">${t('¿Cuánto puede tardar el suelo en recuperarse?','How long might soil recovery take?','Quanto tempo o solo pode levar para se recuperar?')} →</button></div>
  <div class="resp-panel"><strong>${sitio}</strong><div class="resp-fecha">${a.laboratorio} · ${full(a.muestra.slice(0,10))} · ${a.muestra.slice(11)}</div>

@@ -1,7 +1,7 @@
 <!doctype html><html lang="es-CL"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#ffffff">
-<meta name="version" content="2026.12.31.1"><title>Derrame de Los Bronces en el río Mapocho · DIINF USACH · v2026.12.31.1</title>
+<meta name="version" content="2026.12.31.2"><title>Derrame de Los Bronces en el río Mapocho · DIINF USACH · v2026.12.31.2</title>
 <meta name="author" content="Miguel Cárcamo Vásquez y Manuel Villalobos Cid">
 <meta name="description" content="Mapa, mediciones y simulación de la calidad del agua del río Mapocho tras el derrame de Los Bronces. Departamento de Ingeniería Informática, Universidad de Santiago de Chile.">
 <meta property="og:title" content="Derrame de Los Bronces en el río Mapocho">
@@ -50,13 +50,13 @@
     <button class="download" aria-expanded="false" aria-controls="exports" id="csv" aria-label="Descargar datos"><svg class="ico" aria-hidden="true"><use href="#ic-download"/></svg><span>Descargar</span></button>
     <div class="menu-pop" hidden id="exports">
       <strong>Descargar datos</strong>
-      <div class="menu-grupo" role="group" aria-label="Mediciones"><em>Mediciones</em><button data-csv="mediciones">Muestras entregadas a la SMA <span>CSV</span></button><button data-csv="dga_lecturas">Los Almendros · DGA <span>CSV</span></button><button data-csv="ph_medido">pH medido, 24 horas previas <span>CSV</span></button><button data-csv="contraste_mn">Muestreos de manganeso <span>CSV</span></button><button data-csv="metales_municipales">Metales en tres puntos <span>CSV</span></button><button data-csv="canal_metales">Metales en la bocatoma <span>CSV</span></button></div>
+      <div class="menu-grupo" role="group" aria-label="Mediciones"><em>Mediciones</em><button data-csv="mediciones">Muestras entregadas a la SMA <span>CSV</span></button><button data-csv="dga_publica">Los Almendros · DGA <span>CSV</span></button><button data-csv="ph_medido">pH medido, 24 horas previas <span>CSV</span></button><button data-csv="contraste_mn">Muestreos de manganeso <span>CSV</span></button><button data-csv="metales_municipales">Metales en tres puntos <span>CSV</span></button><button data-csv="canal_metales">Metales en la bocatoma <span>CSV</span></button></div>
       <div class="menu-grupo" role="group" aria-label="Descargas de la mina"><em>Descargas de la mina</em><button data-csv="descarga">Descargas al estero <span>CSV</span></button><button data-csv="horas_descarga">Hora de cada descarga <span>CSV</span></button></div>
       <div class="menu-grupo" role="group" aria-label="Simulación del río"><em>Simulación del río</em><button data-csv="pluma">Manganeso total <span>CSV</span></button><button data-csv="pluma_cu">Cobre total <span>CSV</span></button><button data-csv="pluma_so4">Sulfato <span>CSV</span></button><button data-csv="perfil_fluvial">Promedios por tramo <span>CSV</span></button><button data-csv="mapa_rio">Trazado del río <span>CSV</span></button><button data-csv="mapa_puntos">Puntos del recorrido <span>CSV</span></button></div>
       <div class="menu-grupo" role="group" aria-label="Canales y riego"><em>Canales y riego</em><button data-csv="directorio_canales">Directorio de canales y ramales <span>CSV</span></button><button data-csv="red_riego">Bocatomas del recorrido <span>CSV</span></button><button data-csv="red_mn">Mn en el río por captación <span>CSV</span></button><button data-csv="escenario_canal">Simulación del canal <span>CSV</span></button><button data-csv="viajes_riego">Escenario de riego <span>CSV</span></button><button data-csv="canal_trazado">Canal de las Mercedes <span>CSV</span></button><button data-csv="agricultura">Superficie agrícola <span>CSV</span></button></div>
       <div class="menu-grupo" role="group" aria-label="Desembocadura y mar"><em>Desembocadura y mar</em><button data-csv="desembocadura">Desembocadura del Maipo <span>CSV</span></button><button data-csv="balance_litoral">Balance horario del océano <span>CSV</span></button><button data-csv="escenario_mar">Mezcla a velocidad constante <span>CSV</span></button><button data-csv="oceano">Escenarios de mezcla <span>CSV</span></button></div>
       <div class="menu-grupo" role="group" aria-label="Archivo completo"><em>Archivo completo</em><button data-csv="todo">Todos los datos <span>JSON</span></button></div>
-      <p class="menu-cita"><b>Cómo citar</b> <span translate="no">Cárcamo Vásquez, M. y Villalobos Cid, M. (2026). Derrame de Los Bronces en el río Mapocho, versión 2026.12.31.1. DIINF, Universidad de Santiago de Chile.</span> El código tiene licencia GPL 3.0. Cada dato conserva la licencia de su fuente.</p>
+      <p class="menu-cita"><b>Cómo citar</b> <span translate="no">Cárcamo Vásquez, M. y Villalobos Cid, M. (2026). Derrame de Los Bronces en el río Mapocho, versión 2026.12.31.2. DIINF, Universidad de Santiago de Chile.</span> El código tiene licencia GPL 3.0. Cada dato conserva la licencia de su fuente.</p>
     </div>
   </div>
   <button id="opennav" aria-controls="principal" aria-label="Abrir secciones" aria-expanded="false"><svg class="ico" aria-hidden="true"><use href="#ic-menu"/></svg></button>
@@ -263,6 +263,7 @@
   <h2>Calidad del agua antes y durante el derrame</h2>
   <p class="lb-intro">Anglo American entregó a la Superintendencia del Medio Ambiente (SMA) los análisis de las muestras de agua que tomó en 2026. Las últimas son del {{sma_obs_dia}} de diciembre. La fecha de la última medición varía según la estación y la sustancia.</p><p class="aviso-uso"><b>Junta Molina · manganeso total</b> · {{jm_obs1_dia}} · {{jm_obs1_mn:2}} mg/L → {{jm_obs2_dia}} · {{jm_obs2_mn:2}} mg/L → {{jm_obs3_dia}} · {{jm_obs3_mn:2}} mg/L. <span>Son muestras puntuales. La última equivale a {{jm_obs_veces:1}} veces la mediana de las {{jm_prev_n}} muestras del 1 de enero al 24 de noviembre ({{jm_prev_med:2}} mg/L).</span></p>
 
+<div class="loc-entrada" translate="no" id="loc-agua"></div>
 <div class="lb-blq" translate="no" id="grilla-mediciones"></div>
 <div class="gw-update" translate="no" id="gw-waternews"></div><div id="ph-revision" class="lab-nuevo" translate="no" hidden></div>
 <div id="lab-extra" translate="no" class="lab-nuevo"></div>
@@ -271,7 +272,7 @@
   <p class="lb-p">El 19 de diciembre a las 10:44, la estación registró un pH de {{dga_ref_ph:2}} y una conductividad de {{dga_ref_ce:1}} µS/cm. El {{dga_obs_dia}} a las {{dga_obs_hora}}, el pH era de {{dga_obs_ph:2}} y la conductividad de {{dga_obs_ce:1}} µS/cm. Estas lecturas por sí solas no indican cuánto manganeso quedó en el río.</p>
   <div class="metrics three"><div><span>pH del agua</span><b>{{dga_obs_ph:2}}</b><em>El 19 a las 10:44 era de {{dga_ref_ph:2}}</em></div><div><span>Conductividad</span><b>{{dga_obs_ce:1}} <small>µS/cm</small></b><em>El 19 a las 10:44 era de {{dga_ref_ce:1}} µS/cm</em></div><div><span>Caudal del río</span><b>{{dga_obs_q:2}} <small>m³/s</small></b><em>El 19 a las 10:44 era de {{dga_ref_q:2}} m³/s</em></div></div>
   <div class="lb-dos dga-pair"><div><h4>Acidez del agua</h4><div class="lb-chart" data-draw="v-dga-ph" data-source="dga_publica"></div></div><div><h4>Conductividad del agua</h4><div class="lb-chart" data-draw="v-dga-ce" data-source="dga_publica"></div></div></div>
-  <p class="lb-pie">Lecturas preliminares de la Dirección General de Aguas (DGA) cada 30 minutos, recopiladas por <a href="https://mineriatransparente.cl/data/los-bronces/dga/datos_dga_mapocho.xlsx" target="_blank" rel="noopener">Minería Transparente</a> bajo licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener">CC BY 4.0</a>. Última lectura del {{dga_obs_dia}} de diciembre de 2026 a las {{dga_obs_hora}}.</p>
+  <p class="lb-pie"><a href="https://snia.mop.gob.cl/dgasat/pages/dgasat_main/dgasat_main.htm" target="_blank" rel="noopener">DGA · DGASAT</a> · Lecturas preliminares cada 30 minutos. Serie histórica recopilada por <a href="https://mineriatransparente.cl/data/los-bronces/dga/datos_dga_mapocho.xlsx" target="_blank" rel="noopener">Minería Transparente</a> bajo licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener">CC BY 4.0</a>. Última lectura del {{dga_obs_dia}} de diciembre de 2026 a las {{dga_obs_hora}}.</p>
 </div>
 <div class="lb-blq" id="datos-historico" data-embeddable>
     <h3><svg aria-hidden="true"><use href="#ic-matraz"/></svg>¿Cuánto cambió la calidad del agua?</h3>
@@ -522,6 +523,7 @@
     </div>
   </div>
   <div class="lb-sub" id="af-cultivos" hidden>
+  <div class="loc-entrada" translate="no" id="loc-agro"></div>
   <div class="resp" id="resp-riego" translate="no"></div>
  <div class="lb-blq" id="ocho-comunas"><div class="eco" id="ec-agro" translate="no"></div><h3>¿Qué está en juego si se interrumpe el riego?</h3>
  <p class="lb-p">En <b>Curacaví y María Pinto</b> el canal de las Mercedes abastece cerca de 10.000 hectáreas. El cierre limita la entrada de metales desde el río y, al mismo tiempo, interrumpe el suministro de los agricultores que dependen del canal. Los predios con pozos u otras fuentes tienen más opciones para mantener el riego.</p>
@@ -928,7 +930,7 @@
 </main>
 <footer class="lb-foot"><button class="backhome" data-go="mapa-rio">↑ Volver al resumen</button>
 <div class="creditos-principales"><div class="firma-pie"><svg class="ico" aria-hidden="true"><use href="#ic-libro"/></svg><div><span>Autores</span><strong>Miguel Cárcamo Vásquez y Manuel Villalobos Cid</strong><p>Departamento de Ingeniería Informática, Universidad de Santiago de Chile</p><p class="correos-pie" translate="no"><a href="mailto:miguel.carcamo@usach.cl">miguel.carcamo@usach.cl</a> · <a href="mailto:manuel.villalobos@usach.cl">manuel.villalobos@usach.cl</a></p></div></div></div>
-<p id="nota-idioma" translate="no" hidden></p><div class="app-build" id="version-aplicacion"><strong><span>Versión</span> <span translate="no">2026.12.31.1</span></strong> <time translate="no" datetime="2026-12-31T15:30:00-03:00">31/12/2026 · 15:30 · Santiago (UTC−3)</time></div></footer>
+<p id="nota-idioma" translate="no" hidden></p><div class="app-build" id="version-aplicacion"><strong><span>Versión</span> <span translate="no">2026.12.31.2</span></strong> <time translate="no" datetime="2026-12-31T17:45:00-03:00">31/12/2026 · 17:45 · Santiago (UTC−3)</time></div></footer>
 </div>
 <script src="d3.min.js"></script>
 <script src="escala.js"></script>

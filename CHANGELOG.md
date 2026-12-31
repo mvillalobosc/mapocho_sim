@@ -1,5 +1,13 @@
 # Cambios
 
+## 2026.12.31.2 · 31-12-2026, 17:45 de Santiago
+
+Base E9 de `a785c04`. Se mantienen los ajustes, las series horarias y los tiempos de cierre del río y del mar. [Fuentes y validación](panel/analisis/FUENTES31.md).
+
+- Reporte por fecha con una octava página y CSV de monitoreo local. Mediciones de la Fundación Frente de RIO en Talagante y resultados del INTA en Curacaví y María Pinto. Siete campañas de riego de ACHIPIA con desglose por sector.
+- Dos anexos SMA del 29 y 30, informes DGA 441 y 445, 58 lecturas nuevas en Los Almendros, parte del 31 y vigilancia DEIS con SISS.
+- Se amplían el diagrama km–tiempo, la grilla y el calendario de mediciones de recuperación. El APR se presenta aparte. Se corrige la fecha que acompaña al mapa del mar en las fuentes de biodiversidad.
+
 ## 2026.12.31.1 · 31-12-2026, 15:30 de Santiago
 
 Base: `master` de `miguelcarcamov/mapocho_sim` en `ec29b2e`. Calibración nueva (E9, #170, PR #178). Incluye las versiones 2026.12.30.1 a 2026.12.30.6 del panel (PR #164, Manuel Villalobos Cid), que no tenían entrada aquí.

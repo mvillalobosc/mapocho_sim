@@ -704,9 +704,9 @@ const dic={"Cada tramo lleva la última medición de pH aguas arriba, desplazada
   "Water conductivity",
   "Condutividade da água"
  ],
- "Lecturas preliminares de la Dirección General de Aguas (DGA) cada 30 minutos, recopiladas por": [
-  "Preliminary readings by the Directorate General of Waters (DGA) every 30 minutes, compiled by",
-  "Leituras preliminares da Direcção-Geral das Águas (DGA) a cada 30 minutos, coletadas por"
+ "· Lecturas preliminares cada 30 minutos. Serie histórica recopilada por": [
+  "· Preliminary readings every 30 minutes. Historical series compiled by",
+  "· Leituras preliminares a cada 30 minutos. Série histórica compilada por"
  ],
  "bajo licencia": [
   "under license",

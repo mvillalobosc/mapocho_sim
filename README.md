@@ -1,6 +1,6 @@
-**Versión 2026.12.31.1 · 31 de diciembre de 2026 a las 15:30 de Chile.**
+**Versión 2026.12.31.2 · 31 de diciembre de 2026 a las 17:45 de Chile.**
 
-Muestras del río hasta el 28-12 a las 11:10, caudales de la DGA hasta el 30-12 a las 11:44 y simulación hasta el 28-12 a las 23:00, con la calibración E9. Ver [los cambios](CHANGELOG.md) y [la validación](INFORME_VALIDACION.md), que indica de qué archivo sale cada cifra. Las notas de las versiones anteriores están en `docs/versiones/`.
+Observaciones de la SMA hasta el 30 de diciembre, telemetría de Los Almendros hasta el 31 a las 16:44 y monitoreo local de Talagante, Curacaví y María Pinto. La simulación E9 conserva su cierre del 28 a las 23:00. Ver [fuentes del 31](panel/analisis/FUENTES31.md), [cambios](CHANGELOG.md) y [validación](INFORME_VALIDACION.md). Las notas anteriores están en `docs/versiones/`.
 
 ---
 

@@ -47,6 +47,8 @@ const clavesSMA={'SF-FPN':'FPN','Estero San Francisco En Vertedero 2950':'VERT',
  'Quebrada Los Piches antes Estero San Francisco':'PIC'};
 const desde=D.cronologia.map(r=>r.fecha).sort()[0],obs=D.observaciones_territoriales;
 const coord=new Map(D.mapa_puntos.map(r=>[r.id,r]));
+// Ubicación de referencia de la estación 187 en data/dga_visor/crudo/meta.json.
+coord.set('MON',{lat:-33.68163,lon:-70.97464});
 for(const [k,v] of Object.entries(G.estaciones))coord.set(clavesSMA[k]||k,v);
 for(const [k,v] of Object.entries({CAP:'Captación San Enrique',CDIS:'Río San Francisco en camino La Disputada',
  BAJ:'Río Mapocho en camino El Bajo 17300',FAR:'Río San Francisco en camino a Farellones 40601',
@@ -82,7 +84,7 @@ const claveDGA=r=>{
 const paramDGA={'Manganeso (Mn)':'mn','Cobre (Cu)':'cu','Manganeso disuelto':'mn_dis','Cobre disuelto':'cu_dis',
  'Sulfato (SO₄²⁻)':'so4','pH':'ph','Conductividad':'ce','Aluminio (Al)':'al','Arsénico (As)':'as','Cadmio (Cd)':'cd',
  'Hierro (Fe)':'fe','Molibdeno (Mo)':'mo','Níquel (Ni)':'ni','Plomo (Pb)':'pb','Zinc (Zn)':'zn'};
-const informesDGA=new Map(D.muestras_dga.filter(r=>r.ambito!=='base').map(r=>[[r.informe,r.t,r.lugar].join('|'),r]));
+const informesDGA=new Map(D.muestras_dga.filter(r=>['rio','canal'].includes(r.ambito)).map(r=>[[r.informe,r.t,r.lugar].join('|'),r]));
 for(const r of D.dga_parametros){
  const hora=r.fecha+'T'+r.hora,meta=informesDGA.get([r.informe,hora,r.lugar].join('|')),param=paramDGA[r.parametro];
  if(!meta||!param)continue;
@@ -131,7 +133,7 @@ for(const r of obs.filter(o=>o.tipo==='puntual'&&o.lugar==='Captación San Enriq
  const h=r.fecha+'T'+r.hora;
  if(!muestras.some(m=>m.punto==='CAP'&&m.t===h&&m.param==='mn_inf'))registrar('CAP',r.lugar,h,'mn_inf',r.MnP,r.fuente,r.url,'','cita');
 }
-for(const reporte of [D.estado_oficial?.reporte_anterior,D.estado_oficial?.reporte]){
+for(const reporte of [...(D.estado_oficial?.reportes_previos||[]),D.estado_oficial?.reporte_anterior,D.estado_oficial?.reporte]){
  if(reporte?.mn_mg_L==null)continue;
  const h=reporte.fecha+'T'+reporte.hora;
  if(!muestras.some(m=>m.punto==='CAP'&&m.t===h&&m.v===reporte.mn_mg_L))registrar('CAP',reporte.lugar,h,'mn_inf',reporte.mn_mg_L,reporte.quien,reporte.fuentes[0].url,'Reporte Mapocho','oficial');
@@ -349,8 +351,8 @@ function redibujar(obj){
  <div class="gm-detalle"></div><div class="gm-oculto gm-lector" aria-live="polite" aria-atomic="true"></div>
  <details class="gm-notas"><summary>${t('Fuentes, fechas y criterios','Sources, dates and criteria','Fontes, datas e critérios')}</summary>
  <ul><li>${link(G.ficha,'SMA · SNIFA')} · ${cortesTexto[0]} · ${t('Muestras de agua superficial de Anglo American. Se excluyeron datos en conflicto y efluentes industriales.','Anglo American surface water samples. Conflicting records and industrial effluents were excluded.','Amostras de água superficial da Anglo American. Dados conflitantes e efluentes industriais foram excluídos.')}</li>
- <li>${link(D.muestras_dga.find(r=>r.ambito!=='base')?.url,'Laboratorio Ambiental DGA')} · ${cortesTexto[1]} · ${t('Se usa la fecha de toma. Cada celda enlaza al informe correspondiente.','Dates refer to sampling. Each cell links to the relevant report.','Usa-se a data da coleta. Cada célula leva ao relatório correspondente.')}</li>
- <li>${link(G.sensor.url_dga,'DGA · Los Almendros')} · ${cortesTexto[2]} · ${t('Lecturas preliminares en «Sensor DGA», separadas de las muestras. Recopilación de','Preliminary readings under “DGA sensor”, separate from samples. Compiled by','Leituras preliminares em «Sensor DGA», separadas das amostras. Compilação de')} ${link(G.sensor.agregado?.fuente||G.sensor.recopilacion.split(', ').at(-1),'Minería Transparente')} · ${link(G.sensor.licencia_recopilacion?.split(', ').at(-1),'CC BY 4.0')}</li>
+ <li>${link(D.muestras_dga.find(r=>['rio','canal'].includes(r.ambito))?.url,'Laboratorio Ambiental DGA')} · ${cortesTexto[1]} · ${t('Se usa la fecha de toma. Cada celda enlaza al informe correspondiente.','Dates refer to sampling. Each cell links to the relevant report.','Usa-se a data da coleta. Cada célula leva ao relatório correspondente.')}</li>
+ <li>${link(G.sensor.url_dga,'DGA · Los Almendros')} · ${cortesTexto[2]} · ${t('Lecturas preliminares en «Sensor DGA», separadas de las muestras. Serie histórica de','Preliminary readings under “DGA sensor”, separate from samples. Historical series by','Leituras preliminares em «Sensor DGA», separadas das amostras. Série histórica de')} ${link(G.sensor.recopilacion.split(', ').at(-1),'Minería Transparente')} · ${link(G.sensor.licencia_recopilacion?.split(', ').at(-1),'CC BY 4.0')}</li>
  <li>${t('Otras entidades aportan registros con fecha. Las cifras sin fracción identificada se consultan aparte. El signo < indica que el resultado está bajo el límite informado.','Other institutions provide dated records. Results with an unspecified fraction are shown separately. A < sign means a result below the reporting limit.','Outras entidades fornecem registros datados. Valores sem fração identificada aparecem separadamente. O sinal < indica resultado abaixo do limite informado.').replaceAll('<','&lt;')} ${normativa}</li>${limite?`<li>${criterio}</li>`:''}</ul></details>`;
  const index=lista.findIndex(r=>r.punto===punto);
  seleccionar(q('tbody').rows[index].cells[dias.indexOf(dia)+1].firstElementChild,false,false);

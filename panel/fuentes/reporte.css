@@ -200,8 +200,8 @@ html:has(dialog#reporte-dia[open]){overflow:hidden}
 #reporte-dia .re-dos text{font:500 11px "DM Sans",sans-serif;fill:var(--sub-r)}
 @media screen and (max-width:620px){#reporte-dia .re-dos{display:block}#reporte-dia .re-dos>div{margin-top:9px}}
 @media print{
- #reporte-dia [data-pagina="8"] .re-pauta{margin-top:8px}
- #reporte-dia [data-pagina="8"] :is(th,td){padding-block:4px}
+ #reporte-dia [data-pagina="9"] .re-pauta{margin-top:8px}
+ #reporte-dia [data-pagina="9"] :is(th,td){padding-block:4px}
  #reporte-dia .re-dos{padding-top:4px}
  #reporte-dia .re-bandas{margin:9px 0 0}
  #reporte-dia .re-dos svg{height:92px}
@@ -354,7 +354,7 @@ html:has(dialog#reporte-dia[open]){overflow:hidden}
  #reporte-dia .rs :is(td,th){padding:9px}
  #reporte-dia .rs thead th{font-size:.91rem}
 }
-@media screen and (max-width:870px){
+@media screen and (max-width:966px){
  #reporte-dia .re-tabs button[data-hoja]{display:none}
  #reporte-dia #reporte-menu{display:block;flex:1}
  #reporte-dia .re-tabs{order:4;flex:1 1 100%;gap:5px;margin:0;padding:4px 0}
@@ -437,3 +437,14 @@ html:has(dialog#reporte-dia[open]){overflow:hidden}
 @media print{
  #reporte-dia .rs[data-pagina="2"] :is(td,th){padding:7px}
 }
+
+.loc-entrada{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:color-mix(in srgb,var(--teal) 7%,var(--carta));border-inline-start:4px solid var(--teal);padding:14px 18px;margin:16px 0;border-radius:4px 12px 12px 4px;color:var(--tinta)}
+.loc-entrada b,.loc-entrada span{display:block}
+.loc-entrada span{font-size:.91em;margin-top:3px}
+.loc-entrada button{border:1px solid var(--teal);border-radius:9px;padding:10px 14px;color:var(--tinta);background:var(--carta);font:inherit;font-weight:650;cursor:pointer}
+.loc-entrada button:hover,.loc-entrada button:focus-visible{box-shadow:0 0 0 2px var(--teal)}
+#reporte-dia .loc-scroll{overflow-x:auto}
+#reporte-dia .loc-scroll :is(td,th){white-space:nowrap}
+#reporte-dia .re-tabs{gap:7px}
+@media screen and (min-width:967px){#reporte-dia .re-tabs button{font-size:.81rem}}
+@media print{#reporte-dia .loc-scroll{overflow:visible}}

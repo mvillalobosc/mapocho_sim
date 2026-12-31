@@ -45,18 +45,37 @@ def incluir_js(nombre):
     if nombre=="conjuntos.js":
         # La SMA renumera los documentos. El inventario histórico queda junto a la calibración.
         # La presentación cruza por URL estable con el índice que usa la grilla.
-        with zipfile.ZipFile(dest/"analisis/data/medidas30.zip") as z:
+        with zipfile.ZipFile(dest/"analisis/data/medidas31.zip") as z:
             indice=json.loads(z.read("documentos.json"))["documentos"]
         datos=json.loads(codigo.removeprefix("window.__DATOS = ").strip().removesuffix(";"))
-        with zipfile.ZipFile(dest/"analisis/data/medidas30.zip") as z:
+        with zipfile.ZipFile(dest/"analisis/data/medidas31.zip") as z:
             observaciones(datos,z)
         # Los reportes posteriores son solo informativos. No alteran la simulación.
         oficial=json.loads((dest.parent/'data/estado_oficial.json').read_text(encoding='utf-8'))
-        for k in ('reporte_anterior','reporte'):
+        for k in ('reportes_previos','reporte_anterior','reporte'):
             datos['estado_oficial'][k]=oficial[k]
-        datos['vigilancia']=json.loads((dest/'analisis/data/minsal30.json').read_text(encoding='utf-8'))
-        datos['vigilancia']['resumen']=json.loads((dest/'analisis/data/resumen_minsal30.json').read_text(encoding='utf-8'))
-        datos['documentos_538']=json.loads((dest/'analisis/data/documentos538.json').read_text(encoding='utf-8'))
+        datos['vigilancia']=json.loads((dest/'analisis/data/minsal31.json').read_text(encoding='utf-8'))
+        datos['vigilancia']['resumen']=json.loads((dest/'analisis/data/resumen_minsal31.json').read_text(encoding='utf-8'))
+        datos['documentos_538']=json.loads((dest/'analisis/data/documentos538_31.json').read_text(encoding='utf-8'))
+        extra=json.loads((dest/'analisis/data/laboratorio31.json').read_text(encoding='utf-8'))
+        for k in ('muestras_dga','dga_parametros'):
+            anteriores={r['informe'] for r in datos[k]}
+            datos[k].extend(r for r in extra[k] if r['informe'] not in anteriores)
+        local=json.loads((dest/'analisis/data/ocd31.json').read_text(encoding='utf-8'))
+        datos['locales']=local
+        datos['territorio']=json.loads((dest/'analisis/data/territorio31.json').read_text(encoding='utf-8'))
+        inta=datos['territorio']['inta']
+        datos['fuentes'].append(dict(fuente=inta['fuente'],url=inta['url'],tipo="Laboratorio",
+            aporta="Agua de riego, suelo y lechugas en Curacaví y María Pinto.",
+            periodo=inta['fecha'],registros=None,consultado=inta['publicado']))
+        datos['fuentes'].extend([
+            dict(fuente=local[0]['fuente'],url=local[0]['url'],tipo="Monitoreo comunitario",
+                 aporta="pH, conductividad, sólidos disueltos y temperatura en Talagante.",
+                 periodo=local[0]['fecha']+' a '+local[-1]['fecha'],registros=len(local),consultado="2026-12-31"),
+            dict(fuente="SMA · SNIFA · ficha 538",url=datos['documentos_538']['url'],tipo="Fiscalización",
+                 aporta="Cartas y anexos de monitoreo.",periodo="19 al 30/12/2026",
+                 registros=len(datos['documentos_538']['documentos']),consultado=datos['documentos_538']['consultado'])
+        ])
         if len(indice)>=len(datos["documentos_sma"]):
             numeros={r["url"]:r["n"] for r in indice}
             for obs in datos["observaciones_territoriales"]:
@@ -75,13 +94,19 @@ html=html.replace('/*GUIA_CUENCA*/null',(dest/'biodiversidad/guia.json').read_te
 
 html=html.replace('/*RESPUESTAS_CUENCA*/null',json.dumps(json.loads((dest/'analisis/data/respuestas29.json').read_text(encoding='utf-8')),ensure_ascii=False).replace('<',r'\u003c'))
 
+def urls_sma(docs):
+    # El correlativo de un anexo se repite entre fichas.
+    segunda=json.loads((dest/'analisis/data/documentos538_31.json').read_text(encoding='utf-8'))
+    return ({str(r['n']):r['url'] for r in docs['documentos']} |
+            {'538/'+str(r['n']):r['url'] for r in segunda['documentos']})
+
 def series_minuta():
     """Resultados de laboratorio para la referencia previa y los cortes por fecha."""
     import csv
     from io import TextIOWrapper
-    with zipfile.ZipFile(dest/'analisis/data/medidas30.zip') as z:
+    with zipfile.ZipFile(dest/'analisis/data/medidas31.zip') as z:
         docs=json.loads(z.read('documentos.json'))
-        urls={str(r['n']):r['url'] for r in docs['documentos']}
+        urls=urls_sma(docs)
         filas=[]
         for r in csv.DictReader(TextIOWrapper(z.open('mediciones.csv'),encoding='utf-8-sig')):
             if r['punto'] not in ('SF-VTO','SF-PMS','SF-AYL','RM-LA') or r['parametro'] not in ('mn','cu','so4'):
@@ -100,7 +125,7 @@ def muestras_grilla():
     """Resultados originales, incluidos los <LD. No se modifica la serie del modelo."""
     import csv
     from io import TextIOWrapper
-    with zipfile.ZipFile(dest/'analisis/data/medidas30.zip') as z:
+    with zipfile.ZipFile(dest/'analisis/data/medidas31.zip') as z:
         def filas(nombre):
             with z.open(nombre) as f:
                 yield from csv.DictReader(TextIOWrapper(f,encoding='utf-8-sig'))
@@ -124,7 +149,7 @@ def muestras_grilla():
             sma.append([r['punto'],t,r['documento'],r['parametro'],marca+r['valor'],r['informe'],r['grupo']=='terreno'])
         dga=[[r['fecha_hora'],r['ph'],r['ce_uScm']] for r in filas('los_almendros.csv')
              if r['fecha_hora']>=desde and (r['ph'] or r['ce_uScm'])]
-        datos=dict(sma=sma,documentos={str(r['n']):r['url'] for r in docs['documentos']},
+        datos=dict(sma=sma,documentos=urls_sma(docs),
                    estaciones=ubicaciones,consulta=docs['consultado'],telemetria=dga,
                    ficha=docs['url'],sensor=json.loads(z.read('los_almendros.meta.json')))
     return json.dumps(datos,ensure_ascii=False,allow_nan=False,separators=(',',':')).replace('<',r'\u003c')
